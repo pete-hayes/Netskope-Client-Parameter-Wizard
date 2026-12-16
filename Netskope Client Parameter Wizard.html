@@ -1,6 +1,6 @@
 <!--
 Netskope Client Parameter Wizard
-Version: 1.6
+Version: 1.61
 Author: Peter Hayes
 Disclaimer: This tool is not affiliated with or supported by Netskope. Use at your own risk.
 -->
@@ -473,7 +473,7 @@ Disclaimer: This tool is not affiliated with or supported by Netskope. Use at yo
           </label>
     <label class="text-xs">Optional</label>
     <div class="input-group">
-      <input type="number" value="5" min="1" step="1" class="form-control" id="enforce-enroll-frequency" placeholder="Minutes" disabled="disabled" style="max-width: 80px;" />
+      <input type="number" value="5" min="1" max="1440" step="1" class="form-control" id="enforce-enroll-frequency" placeholder="Minutes" disabled="disabled" style="max-width: 80px;" />
       <span class="input-group-text">minutes</span>
     </div>
 </div>
@@ -497,7 +497,7 @@ Disclaimer: This tool is not affiliated with or supported by Netskope. Use at yo
   <div class="col-md-6">
     <div class="border bg-light p-3 h-100">
       <div class="mb-2">
-        <label for="silent-Install" class="title">Hide Netskope Client Installer
+        <label for="silentInstall" class="title">Hide Netskope Client Installer
                    <i class="fa-solid fa-circle-info field-help" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Hides the Netskope Client installer and suppresses all error messages and setup failures from the user." tabindex="0"></i>
           </label>
           <label class="text-xs">Optional</label>
@@ -514,7 +514,7 @@ Disclaimer: This tool is not affiliated with or supported by Netskope. Use at yo
     <input type="text" class="form-control" id="log-file-path" placeholder="e.g., C:\Temp\nscinstall.log" disabled style="max-width:350px" />
       </div>
   <div>
-       <label for="auto-Update" class="title">Automatic Update Override
+       <label for="autoUpdate" class="title">Automatic Update Override
                    <i class="fa-solid fa-circle-info field-help" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="This overrides the corresponding Upgrade Client Automatically setting in the Client Configuration profile configured in your Netskope tenant." tabindex="0"></i>
           </label>
     <label class="text-xs">Optional</label>
@@ -551,7 +551,7 @@ Disclaimer: This tool is not affiliated with or supported by Netskope. Use at yo
   </div>
   
   <div>
-    <label for="npa-vdi-mode" class="title">Private Access Multi-User VDI Mode
+    <label for="npavdimode" class="title">Private Access Multi-User VDI Mode
           </label>
       <label class="text-xs">Optional</label>
       <div class="form-check form-switch">
@@ -643,11 +643,17 @@ function handleBulkPaste(rawText, e) {
   }
 
   // Handle paste inside any focused input
+  const bulkPasteTargets = new Set(['tenant', 'token', 'enrollauthtoken', 'enrollencryptiontoken']);
+
   document.addEventListener('paste', (e) => {
+    const t = e.target;
+    const ok = t === document.body || t === document.documentElement || bulkPasteTargets.has(t.id);
+    if (!ok) return; // let device tags, log path, etc. paste normally
+
     const clipboard = e.clipboardData || window.clipboardData;
-    if (!clipboard) return;
-    const pasted = clipboard.getData('text/plain') || clipboard.getData('text');
-    handleBulkPaste(pasted, e);
+      if (!clipboard) return;
+      const pasted = clipboard.getData('text/plain') || clipboard.getData('text');
+      handleBulkPaste(pasted, e);
   }, true);
 
   // Chrome won't trigger a 'paste' if focus is on non-editable elements
@@ -712,7 +718,7 @@ function handleBulkPaste(rawText, e) {
     const inputs = document.querySelectorAll('form input:not(.action-button), form select');
     inputs.forEach(el => {
       const id = el.id;
-      let val = (el.type === 'checkbox') ? el.checked : el.value;
+      let val = (el.type === 'checkbox') ? el.checked : el.value.trim();
       if (parameterMap[id]) {
         const param = parameterMap[id](val);
         if (param) {
@@ -732,8 +738,8 @@ function handleBulkPaste(rawText, e) {
   }
 }
 });
-const tenant = document.getElementById('tenant').value;
-const domain = document.getElementById('domain').value;
+const tenant = document.getElementById('tenant').value.trim();
+const domain = document.getElementById('domain').value.trim();
 const userMode = document.getElementById('userMode').value;
 const profileId = document.getElementById('enforce-enroll-steering-profile-id').value.trim();
 
@@ -744,7 +750,7 @@ if (tenant && domain && (!userMode.includes('idp') || profileId)) {
 
 const msiexecCmd = `Example Windows Command:\nmsiexec /I NSClient.msi ${parts.join(' ')} ${ending.join(' ')}`.trim();
 const rawParamsList = parts.concat(ending);
-return `Netskope Client Installation Parameters:\n${rawParamsList.join('\n')}\n\n${msiexecCmd}\n\nWindows Client Download:\nhttps://download-${document.getElementById('tenant').value.trim()}.${document.getElementById('domain').value}/dlr/win/get\n\nmacOS Client Download:\nhttps://download-${document.getElementById('tenant').value.trim()}.${document.getElementById('domain').value}/dlr/mac/get`;}
+return `Netskope Client Installation Parameters:\n${rawParamsList.join('\n')}\n\n${msiexecCmd}\n\nWindows Client Download:\nhttps://download-${tenant}.${domain}/dlr/win/get\n\nmacOS Client Download:\nhttps://download-${tenant}.${domain}/dlr/mac/get`;}
 function highlightPendingFields() {
   const tenant = tenantInput.value.trim();
   const inputs = document.querySelectorAll('form input:not(#tenant), form select');
