@@ -16,7 +16,7 @@ Streamline your Netskope Client deployments with this interactive tool, replacin
 3. Enter your Netskope parameters as required.
 4. Copy the generated command or parameters and use either in your software deployment solution or from the command line.
 
-Intended for Netskope employees, the [Netskope MDM Token Quick Copy](https://greasyfork.org/en/scripts/611234-netskope-mdm-token-quick-copy) userscript (for Tampermonkey or Greasemonkey) lets you copy tenant details from the portal and paste them into the setup wizard in a single step.
+Intended for Netskope employees, the [Netskope MDM Token Quick Copy](https://greasyfork.org/en/scripts/611234-netskope-mdm-token-quick-copy) userscript (for Tampermonkey or Greasemonkey) lets you copy tenant details from the portal and paste them into the wizard in a single step.
 1. After installing the userscript, go to **Settings > MDM Distribution** within the Netskope administrator portal.
 2. Click **Copy All** next to the applicable Secure Enrollment token set.
 3. Open `Netskope Client Parameter Wizard.html` in your browser.
