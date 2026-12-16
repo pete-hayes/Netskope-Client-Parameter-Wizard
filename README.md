@@ -23,7 +23,7 @@ Intended for Netskope employees, the [Netskope MDM Token Quick Copy](https://gre
 4. Paste to the webpage (e.g., CMD+V on macOS, CTRL+V on Windows).
 
 ## Change Log
-### Version: 1.6 - Dec 16 2026
+### Version: 1.61 - Dec 16 2026
 - The webpage now supports pasting Netskope tenant configuration details directly from the clipboard as a comma-separated string (tenant host,authentication token,encryption token,organization id).
 
 ### Version: 1.54 - Oct 27 2026
