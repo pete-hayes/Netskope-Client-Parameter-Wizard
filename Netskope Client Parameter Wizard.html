@@ -1,6 +1,6 @@
 <!--
 Netskope Client Parameter Wizard
-Version: 1.54
+Version: 1.6
 Author: Peter Hayes
 Disclaimer: This tool is not affiliated with or supported by Netskope. Use at your own risk.
 -->
@@ -496,7 +496,6 @@ Disclaimer: This tool is not affiliated with or supported by Netskope. Use at yo
 <div class="row g-3 mt-2">
   <div class="col-md-6">
     <div class="border bg-light p-3 h-100">
-      <span id="token-help-text" class="small text-muted"></span>
       <div class="mb-2">
         <label for="silent-Install" class="title">Hide Netskope Client Installer
                    <i class="fa-solid fa-circle-info field-help" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Hides the Netskope Client installer and suppresses all error messages and setup failures from the user." tabindex="0"></i>
@@ -620,6 +619,53 @@ document.addEventListener('DOMContentLoaded', () => {
       const hasValue = tenantInput.value.trim().length > 0;
       setFieldsEnabled(hasValue);
       update();
+  });
+
+function handleBulkPaste(rawText, e) {
+    const cleaned = rawText.trim();
+    // Split by comma, or by newline/tab if copied across cells
+    const parts = cleaned.includes(',')
+      ? cleaned.split(',')
+      : cleaned.split(/[\r\n\t]+/);
+
+    if (parts.length === 4) {
+      if (e) e.preventDefault();
+      const [tenantHost, authToken, encToken, orgId] = parts.map(s => s.trim());
+      tenantInput.value = tenantHost;
+      setFieldsEnabled(tenantHost.length > 0);
+      document.getElementById('token').value = orgId;
+      document.getElementById('enrollauthtoken').value = authToken;
+      document.getElementById('enrollencryptiontoken').value = encToken;
+      update();
+      return true;
+    }
+    return false;
+  }
+
+  // Handle paste inside any focused input
+  document.addEventListener('paste', (e) => {
+    const clipboard = e.clipboardData || window.clipboardData;
+    if (!clipboard) return;
+    const pasted = clipboard.getData('text/plain') || clipboard.getData('text');
+    handleBulkPaste(pasted, e);
+  }, true);
+
+  // Chrome won't trigger a 'paste' if focus is on non-editable elements
+  // Redirect paste to tenant field when nothing editable is focused
+  document.addEventListener('keydown', (e) => {
+    const isPasteShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
+    if (!isPasteShortcut) return;
+
+    const active = document.activeElement;
+    const isEditable = active && (
+      active.tagName === 'INPUT' ||
+      active.tagName === 'TEXTAREA' ||
+      active.isContentEditable
+    );
+
+    if (!isEditable) {
+      tenantInput.focus();
+    }
   });
 
   const parameterMap = {
@@ -819,7 +865,7 @@ document.querySelectorAll('.form-check-input').forEach(el => {
 });
 copyButton.addEventListener('click', () => {
   const cmd = cmdOutput.textContent;
-  if (cmd && !cmdOutput.classList.contains("placeholder")) {
+  if (cmd && !cmdOutput.classList.contains("output-placeholder")) {
     navigator.clipboard.writeText(cmd);
   }
 });
